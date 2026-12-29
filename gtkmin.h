@@ -1,0 +1,71 @@
+/* Déclarations minimales de GLib/GTK 3 (ABI stable), pour compiler sans les paquets -dev */
+#include <stddef.h>
+#include <sys/types.h>
+typedef int gboolean; typedef void *gpointer; typedef void GtkWidget; typedef void (*GCallback)(void);
+typedef struct { unsigned domain; int code; char *message; } GError;
+typedef struct { char opaque[256]; } GtkTextIter;
+typedef gboolean (*FdFunc)(int, int, gpointer); typedef void (*ChildFunc)(pid_t, int, gpointer);
+typedef gboolean (*SourceFunc)(gpointer);
+unsigned long g_signal_connect_data(gpointer, const char *, GCallback, gpointer, void *, int);
+#define CONNECT(o,s,f,d) g_signal_connect_data(o, s, (GCallback)(f), d, NULL, 0)
+void g_free(gpointer); void g_strfreev(char **); void g_error_free(GError *);
+char *g_strdup(const char *); char *g_strdup_printf(const char *, ...); char *g_strchug(char *); char *g_strchomp(char *);
+#define g_strstrip(s) g_strchomp(g_strchug(s))
+char *g_build_filename(const char *, ...); char *g_path_get_dirname(const char *); char *g_path_get_basename(const char *);
+char *g_canonicalize_filename(const char *, const char *); char *g_file_read_link(const char *, GError **);
+gboolean g_file_test(const char *, int); gboolean g_file_get_contents(const char *, char **, size_t *, GError **);
+gboolean g_file_set_contents(const char *, const char *, long, GError **); char *g_dir_make_tmp(const char *, GError **);
+gboolean g_shell_parse_argv(const char *, int *, char ***, GError **); char *g_shell_quote(const char *);
+gboolean g_spawn_sync(const char *, char **, char **, int, void *, gpointer, char **, char **, int *, GError **);
+gboolean g_spawn_async_with_pipes(const char *, char **, char **, int, void *, gpointer, pid_t *, int *, int *, int *, GError **);
+unsigned g_unix_fd_add(int, int, FdFunc, gpointer); unsigned g_child_watch_add(pid_t, ChildFunc, gpointer);
+unsigned g_timeout_add(unsigned, SourceFunc, gpointer);
+void *g_key_file_new(void); gboolean g_key_file_load_from_file(void *, const char *, int, GError **);
+char *g_key_file_get_string(void *, const char *, const char *, GError **);
+void g_key_file_set_string(void *, const char *, const char *, const char *);
+gboolean g_key_file_save_to_file(void *, const char *, GError **); void g_key_file_free(void *);
+
+void gtk_init(int *, char ***); void gtk_main(void); void gtk_main_quit(void);
+GtkWidget *gtk_window_new(int); void gtk_window_set_title(GtkWidget *, const char *);
+void gtk_window_set_default_size(GtkWidget *, int, int);
+void gtk_container_add(GtkWidget *, GtkWidget *); void gtk_container_set_border_width(GtkWidget *, unsigned);
+GtkWidget *gtk_box_new(int, int); void gtk_box_pack_start(GtkWidget *, GtkWidget *, gboolean, gboolean, unsigned);
+GtkWidget *gtk_grid_new(void); void gtk_grid_attach(GtkWidget *, GtkWidget *, int, int, int, int);
+void gtk_grid_set_row_spacing(GtkWidget *, unsigned); void gtk_grid_set_column_spacing(GtkWidget *, unsigned);
+GtkWidget *gtk_notebook_new(void);
+int gtk_notebook_append_page(GtkWidget *, GtkWidget *, GtkWidget *);
+void gtk_notebook_set_current_page(GtkWidget *, int);
+GtkWidget *gtk_label_new(const char *); void gtk_label_set_text(GtkWidget *, const char *);
+void gtk_label_set_xalign(GtkWidget *, float); void gtk_label_set_line_wrap(GtkWidget *, gboolean);
+void gtk_label_set_line_wrap_mode(GtkWidget *, int); void gtk_label_set_max_width_chars(GtkWidget *, int);
+void gtk_label_set_ellipsize(GtkWidget *, int);
+GtkWidget *gtk_entry_new(void); const char *gtk_entry_get_text(GtkWidget *); void gtk_entry_set_text(GtkWidget *, const char *);
+void gtk_widget_set_hexpand(GtkWidget *, gboolean); void gtk_widget_set_sensitive(GtkWidget *, gboolean);
+void gtk_widget_set_size_request(GtkWidget *, int, int);
+void gtk_widget_show_all(GtkWidget *); void gtk_widget_destroy(GtkWidget *);
+GtkWidget *gtk_button_new_with_label(const char *);
+void gtk_button_set_label(GtkWidget *, const char *);
+GtkWidget *gtk_check_button_new_with_label(const char *);
+gboolean gtk_toggle_button_get_active(GtkWidget *);
+void gtk_toggle_button_set_active(GtkWidget *, gboolean);
+GtkWidget *gtk_progress_bar_new(void); void gtk_progress_bar_set_fraction(GtkWidget *, double);
+GtkWidget *gtk_scrolled_window_new(void *, void *); void gtk_scrolled_window_set_shadow_type(GtkWidget *, int);
+GtkWidget *gtk_text_view_new(void); void *gtk_text_view_get_buffer(GtkWidget *);
+void gtk_text_view_set_editable(GtkWidget *, gboolean); void gtk_text_view_set_monospace(GtkWidget *, gboolean);
+void gtk_text_view_set_wrap_mode(GtkWidget *, int);
+void gtk_text_buffer_set_text(void *, const char *, int); void gtk_text_buffer_get_end_iter(void *, GtkTextIter *);
+void gtk_text_buffer_insert(void *, GtkTextIter *, const char *, int);
+GtkWidget *gtk_file_chooser_dialog_new(const char *, GtkWidget *, int, const char *, ...);
+char *gtk_file_chooser_get_filename(GtkWidget *); gboolean gtk_file_chooser_set_current_folder(GtkWidget *, const char *);
+void *gtk_file_filter_new(void); void gtk_file_filter_set_name(void *, const char *);
+void gtk_file_filter_add_pattern(void *, const char *); void gtk_file_chooser_add_filter(GtkWidget *, void *);
+GtkWidget *gtk_message_dialog_new(GtkWidget *, int, int, int, const char *, ...);
+int gtk_dialog_run(GtkWidget *); char *g_utf8_make_valid(const char *, long);
+const char *g_get_user_data_dir(void); int g_mkdir_with_parents(const char *, int);
+void g_set_prgname(const char *); void gtk_progress_bar_pulse(GtkWidget *);
+gboolean gtk_window_set_icon_from_file(GtkWidget *, const char *, GError **);
+gboolean gtk_window_set_default_icon_from_file(const char *, GError **);
+void gtk_window_set_icon_name(GtkWidget *, const char *);
+void gtk_window_set_default_icon_name(const char *);
+gboolean gtk_show_uri_on_window(GtkWidget *, const char *, unsigned, GError **);
+char *g_filename_to_uri(const char *, const char *, GError **);
